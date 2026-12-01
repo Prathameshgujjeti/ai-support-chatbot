@@ -115,6 +115,7 @@ outgoing email) is at http://localhost:8025.
 cd apps/server
 cp .env.example .env      # then add GEMINI_API_KEY (or set the AI providers to mock)
 npm install
+npm run db:generate       # generate the Prisma client into src/generated
 npx prisma migrate deploy # create the tables
 npm run db:seed           # optional: demo workspace + admin
 npm run dev

@@ -8,14 +8,14 @@
  * Requires `docker compose up -d db`.
  */
 import { execSync } from "node:child_process";
-import { PrismaClient } from "@prisma/client";
+import { createPrismaClient } from "../../src/lib/prisma-client.js";
 
 export const TEST_DATABASE_URL = "postgresql://postgres:postgres@localhost:5433/chatbot_test";
 
 export default async function globalSetup(): Promise<void> {
   const adminUrl = new URL(TEST_DATABASE_URL);
   adminUrl.pathname = "/postgres";
-  const admin = new PrismaClient({ datasourceUrl: adminUrl.toString() });
+  const admin = createPrismaClient(adminUrl.toString());
 
   try {
     const rows = await admin.$queryRaw<{ exists: boolean }[]>`

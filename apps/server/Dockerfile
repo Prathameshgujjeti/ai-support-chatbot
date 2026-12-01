@@ -15,12 +15,12 @@ RUN apt-get update && apt-get install -y --no-install-recommends openssl && rm -
 COPY apps/server/package.json apps/server/package-lock.json ./
 RUN npm ci
 
+# Prisma 7 generates the client as TypeScript into src/generated, so it is
+# compiled together with the app.
 COPY apps/server/prisma ./prisma
-RUN npx prisma generate
-
-COPY apps/server/tsconfig.json apps/server/tsconfig.build.json ./
+COPY apps/server/prisma.config.ts apps/server/tsconfig.json apps/server/tsconfig.build.json ./
 COPY apps/server/src ./src
-RUN npm run build && npm prune --omit=dev
+RUN npx prisma generate && npm run build && npm prune --omit=dev
 
 # ---- Runtime stage: only production deps and compiled JS -----------------
 FROM node:22-slim AS runtime
@@ -31,6 +31,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends openssl && rm -
 COPY --from=build --chown=node:node /app/node_modules ./node_modules
 COPY --from=build --chown=node:node /app/dist ./dist
 COPY --from=build --chown=node:node /app/prisma ./prisma
+# The migrate CLI reads the database URL from here.
+COPY --from=build --chown=node:node /app/prisma.config.ts ./
 COPY --chown=node:node apps/server/package.json ./
 COPY --from=widget --chown=node:node /widget/dist/widget.js ./public/widget.js
 

@@ -2,5 +2,6 @@
 **/.env
 **/.env.*
 **/dist
+**/src/generated
 .git
 **/public/widget.js

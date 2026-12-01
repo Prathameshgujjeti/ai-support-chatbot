@@ -5,7 +5,7 @@
  * one transaction, so there is never a workspace without an owner.
  */
 import { randomUUID } from "node:crypto";
-import { Prisma } from "@prisma/client";
+import { Prisma } from "../../generated/prisma/client.js";
 import { hashPassword, signAdminToken, verifyPassword } from "../../lib/auth.js";
 import { conflict, unauthorized } from "../../lib/errors.js";
 import { prisma } from "../../lib/prisma.js";

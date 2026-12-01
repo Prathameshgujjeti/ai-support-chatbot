@@ -20,5 +20,5 @@
     "verbatimModuleSyntax": true,
     "sourceMap": true
   },
-  "include": ["src", "tests", "prisma/seed.ts", "prisma/seed-demo.ts", "vitest.config.ts"]
+  "include": ["src", "tests", "prisma/seed.ts", "prisma/seed-demo.ts", "prisma.config.ts", "vitest.config.ts"]
 }
