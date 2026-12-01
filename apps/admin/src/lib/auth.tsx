@@ -15,6 +15,8 @@ interface AuthContextValue {
   loading: boolean;
   login(email: string, password: string): Promise<void>;
   register(input: { businessName: string; name: string; email: string; password: string }): Promise<void>;
+  /** Opens the shared public demo business (only when the API has DEMO_MODE on). */
+  startDemo(): Promise<void>;
   logout(): void;
 }
 
@@ -60,6 +62,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       },
       register: async (input) => {
         signIn(await api<AuthResponse>("/api/auth/register", { method: "POST", body: { ...input } }));
+      },
+      startDemo: async () => {
+        signIn(await api<AuthResponse>("/api/auth/demo", { method: "POST" }));
       },
       logout,
     }),

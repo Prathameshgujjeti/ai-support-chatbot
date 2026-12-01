@@ -14,9 +14,11 @@ business's content, not generic AI guesses.
 
 **Try it: [prathamesh-ai-chatbot.vercel.app](https://prathamesh-ai-chatbot.vercel.app)**
 
-1. Click **Create an account** (any email works; it creates your own private demo business).
-2. On **Documents**, paste your FAQ or upload a PDF.
-3. Open **Try your bot** and ask questions about it. Ask something the documents don't cover to see the human handoff.
+1. Click **Try the live demo**: no sign-up, it opens a sample business ("Acme Coffee Co.") with its FAQ, shipping, returns and opening-hours documents already loaded.
+2. Open **Try your bot** and ask, for example, *"Is shipping free?"* or *"Can I return an opened bag?"*. Answers come from the documents, with sources.
+3. Ask something the documents don't cover (*"Do you deliver to Canada?"*) to see the human handoff, then check **Unanswered** and **Conversations**.
+
+Want your own private workspace? Use **Create an account** instead, and upload your own FAQ or PDF.
 
 API: [ai-support-chatbot-api.onrender.com](https://ai-support-chatbot-api.onrender.com/health/ready).
 Runs on free tiers (Vercel, Render, Neon, Gemini): the API sleeps when idle, so the

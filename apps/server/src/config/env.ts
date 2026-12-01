@@ -58,6 +58,12 @@ const envSchema = z.object({
   ANTHROPIC_API_KEY: optionalString,
   CLAUDE_MODEL: z.string().default("claude-opus-5-5"),
 
+  /** Enables the public one-click demo (POST /api/auth/demo). Off by default; never enable for real clients. */
+  DEMO_MODE: z
+    .enum(["true", "false"])
+    .default("false")
+    .transform((value) => value === "true"),
+
   // --- RAG tuning --------------------------------------------------------
   RAG_TOP_K: z.coerce.number().int().min(1).max(20).default(5),
   /** Minimum cosine similarity (0–1) for a chunk to count as relevant. */

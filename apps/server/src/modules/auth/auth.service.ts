@@ -79,3 +79,10 @@ export async function login(input: LoginInput): Promise<AuthResult> {
 export function getProfile(adminId: string): Promise<AdminProfile | null> {
   return prisma.adminUser.findUnique({ where: { id: adminId }, select: adminSelect });
 }
+
+/** Signs a token for an existing admin, e.g. the one-click demo account. */
+export async function authResultFor(adminId: string): Promise<AuthResult> {
+  const admin = await getProfile(adminId);
+  if (!admin) throw unauthorized("Account not found");
+  return { token: signAdminToken({ sub: admin.id, workspaceId: admin.workspace.id }), admin };
+}

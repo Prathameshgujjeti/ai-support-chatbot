@@ -19,6 +19,7 @@ export default defineConfig({
       // Offline, deterministic AI so tests never need an API key.
       AI_PROVIDER: "mock",
       EMBEDDING_PROVIDER: "mock",
+      DEMO_MODE: "true",
       // The mock embeddings are crude word overlap, so use a lower relevance bar.
       RAG_MIN_SIMILARITY: "0.15",
     },

@@ -28,6 +28,9 @@ services:
       # The admin panel's URL, e.g. https://ai-support-chatbot.vercel.app (no trailing slash).
       - key: CORS_ORIGINS
         sync: false
+      # Public one-click demo ("Try the live demo" on the login page). Portfolio only.
+      - key: DEMO_MODE
+        value: "true"
       - key: AI_PROVIDER
         value: gemini
       - key: EMBEDDING_PROVIDER

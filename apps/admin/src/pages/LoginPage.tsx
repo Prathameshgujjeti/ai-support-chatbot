@@ -1,13 +1,34 @@
-import { Bot, FileText, MessagesSquare, ShieldCheck } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { Bot, FileText, MessagesSquare, ShieldCheck, Sparkles } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { Button, ErrorBanner, Field, inputClass } from "../components/ui";
+import { api } from "../lib/api";
 import { useAuth } from "../lib/auth";
 import { errorMessage } from "../lib/format";
 
 type Mode = "login" | "register";
 
 export function LoginPage() {
-  const { login, register } = useAuth();
+  const { login, register, startDemo } = useAuth();
+  const demo = useQuery({
+    queryKey: ["demo-enabled"],
+    queryFn: () => api<{ enabled: boolean }>("/api/auth/demo").then((r) => r.enabled),
+    retry: 1,
+    staleTime: Infinity,
+  });
+  const [demoLoading, setDemoLoading] = useState(false);
+
+  async function openDemo() {
+    setError(null);
+    setDemoLoading(true);
+    try {
+      await startDemo();
+    } catch (err) {
+      setError(errorMessage(err));
+    } finally {
+      setDemoLoading(false);
+    }
+  }
   const [mode, setMode] = useState<Mode>("login");
   const [form, setForm] = useState({ businessName: "", name: "", email: "", password: "" });
   const [error, setError] = useState<string | null>(null);
@@ -68,6 +89,23 @@ export function LoginPage() {
           <p className="mt-1 text-sm text-slate-500">
             {mode === "login" ? "Welcome back." : "Set up your business account in a minute."}
           </p>
+
+          {demo.data && (
+            <div className="mt-8 rounded-xl bg-brand-50 p-4 ring-1 ring-brand-100">
+              <p className="text-sm font-medium text-brand-700">Just looking around?</p>
+              <p className="mt-1 text-sm text-slate-600">
+                Open a ready-made demo business with sample documents. No sign-up needed.
+              </p>
+              <Button className="mt-3 w-full" loading={demoLoading} onClick={openDemo}>
+                <Sparkles className="size-4" aria-hidden /> Try the live demo
+              </Button>
+              {demoLoading && (
+                <p className="mt-2 text-xs text-slate-500">
+                  Waking up the demo server. The first visit can take up to a minute.
+                </p>
+              )}
+            </div>
+          )}
 
           <form onSubmit={onSubmit} className="mt-8 space-y-4">
             {mode === "register" && (
