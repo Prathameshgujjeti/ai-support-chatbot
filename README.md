@@ -1,8 +1,6 @@
 # AI Customer Support Chatbot
 
-[![CI](https://github.com/OWNER/REPOSITORY/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/REPOSITORY/actions/workflows/ci.yml)
-
-Replace `OWNER/REPOSITORY` with your GitHub repository to activate the CI badge.
+[![CI](https://github.com/prathameshgujjeti/ai-support-chatbot/actions/workflows/ci.yml/badge.svg)](https://github.com/prathameshgujjeti/ai-support-chatbot/actions/workflows/ci.yml)
 
 An AI support assistant that answers customer questions from a business's own
 documents (PDFs, help articles, website pages), and hands the conversation to a
@@ -243,25 +241,6 @@ Errors always use the same shape:
 { "error": { "code": "NOT_FOUND", "message": "Document not found" } }
 ```
 
-## Roadmap
-
-1. ✅ Project setup
-2. ✅ Workspaces and admin auth
-3. ✅ Document ingestion and embeddings
-4. ✅ Chat (RAG) with pluggable AI providers
-5. ✅ Human handoff by email
-6. ✅ Admin API
-7. ✅ Admin panel
-8. ✅ Embeddable widget
-9. ✅ CI and deployment guide; live deployment pending
-
-Full checklist: [docs/ROADMAP.md](docs/ROADMAP.md)
-
-## Author
-
-**Prathamesh**, Flutter and full-stack developer (React, TypeScript, Node.js,
-PostgreSQL, AWS). Available for freelance projects.
-
 ## Build and try the widget
 
 ```sh
@@ -283,3 +262,22 @@ Docker builds from the repository root:
 `docker build -f apps/server/Dockerfile .` (Compose is already configured).
 For a free demo and AWS guidance, see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
+## Roadmap
+
+1. ✅ Project setup
+2. ✅ Workspaces and admin auth
+3. ✅ Document ingestion and embeddings
+4. ✅ Chat (RAG) with pluggable AI providers
+5. ✅ Human handoff by email
+6. ✅ Admin API
+7. ✅ Admin panel
+8. ✅ Embeddable widget
+9. ✅ CI and deployment guide; live deployment pending
+
+Full checklist: [docs/ROADMAP.md](docs/ROADMAP.md)
+
+## Author
+
+**Prathamesh Gujjeti** ([@prathameshgujjeti](https://github.com/prathameshgujjeti)),
+Flutter and full-stack developer (React, TypeScript, Node.js, PostgreSQL, AWS).
+Available for freelance projects: AI chatbots, web and mobile apps.
