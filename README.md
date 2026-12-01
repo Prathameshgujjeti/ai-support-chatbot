@@ -1,6 +1,6 @@
 # AI Customer Support Chatbot
 
-[![CI](https://github.com/prathameshgujjeti/ai-support-chatbot/actions/workflows/ci.yml/badge.svg)](https://github.com/prathameshgujjeti/ai-support-chatbot/actions/workflows/ci.yml)
+[![CI](https://github.com/Prathameshgujjeti/ai-support-chatbot/actions/workflows/ci.yml/badge.svg)](https://github.com/Prathameshgujjeti/ai-support-chatbot/actions/workflows/ci.yml)
 
 An AI support assistant that answers customer questions from a business's own
 documents (PDFs, help articles, website pages), and hands the conversation to a
@@ -10,8 +10,17 @@ Businesses upload their documents in an admin panel and add one script tag to
 their website. Visitors get instant, accurate answers grounded in that
 business's content, not generic AI guesses.
 
-> **Status:** The API and admin panel work end to end: upload documents, ask
-> questions, review chats and gaps, receive email handoffs, and embed the widget. See the [roadmap](docs/ROADMAP.md).
+## 🚀 Live demo
+
+**Try it: [prathamesh-ai-chatbot.vercel.app](https://prathamesh-ai-chatbot.vercel.app)**
+
+1. Click **Create an account** (any email works; it creates your own private demo business).
+2. On **Documents**, paste your FAQ or upload a PDF.
+3. Open **Try your bot** and ask questions about it. Ask something the documents don't cover to see the human handoff.
+
+API: [ai-support-chatbot-api.onrender.com](https://ai-support-chatbot-api.onrender.com/health/ready).
+Runs on free tiers (Vercel, Render, Neon, Gemini): the API sleeps when idle, so the
+first request can take ~50 seconds to wake up. Please don't upload confidential documents.
 
 ![Admin dashboard](docs/screenshots/dashboard.jpg)
 
