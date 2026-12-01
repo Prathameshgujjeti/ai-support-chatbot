@@ -282,4 +282,3 @@ Docker builds from the repository root:
 `docker build -f apps/server/Dockerfile .` (Compose is already configured).
 For a free demo and AWS guidance, see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
-Check results and the change list: [docs/VERIFICATION.md](docs/VERIFICATION.md).
