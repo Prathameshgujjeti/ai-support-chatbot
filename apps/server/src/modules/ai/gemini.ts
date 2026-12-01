@@ -8,6 +8,7 @@
 import { GoogleGenAI } from "@google/genai";
 import { z } from "zod";
 import { buildQuestionMessage, buildSystemPrompt } from "./prompt.js";
+import { withRetry } from "./retry.js";
 import {
   EMBEDDING_DIMENSIONS,
   groundedAnswerSchema,
@@ -48,11 +49,13 @@ export class GeminiEmbeddingProvider implements EmbeddingProvider {
   }
 
   private async embed(texts: string[], taskType: string): Promise<number[][]> {
-    const response = await this.client.models.embedContent({
-      model: this.model,
-      contents: texts,
-      config: { taskType, outputDimensionality: EMBEDDING_DIMENSIONS },
-    });
+    const response = await withRetry("Gemini embedding", () =>
+      this.client.models.embedContent({
+        model: this.model,
+        contents: texts,
+        config: { taskType, outputDimensionality: EMBEDDING_DIMENSIONS },
+      }),
+    );
     const vectors = (response.embeddings ?? []).map((embedding) => embedding.values ?? []);
     if (vectors.length !== texts.length || vectors.some((v) => v.length !== EMBEDDING_DIMENSIONS)) {
       throw new Error(`Gemini returned ${vectors.length} embeddings for ${texts.length} texts`);
@@ -73,6 +76,11 @@ export class GeminiChatProvider implements ChatProvider {
   }
 
   async answer(request: AnswerRequest): Promise<GroundedAnswer> {
+    // The whole call is retried, including parsing, so a malformed reply gets a second chance.
+    return withRetry("Gemini answer", () => this.generate(request));
+  }
+
+  private async generate(request: AnswerRequest): Promise<GroundedAnswer> {
     const response = await this.client.models.generateContent({
       model: this.model,
       contents: [
