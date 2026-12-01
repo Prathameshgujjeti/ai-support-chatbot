@@ -1,0 +1,172 @@
+// Database schema for the AI support chatbot.
+//
+// Every table holding business data carries `workspaceId`, and every query
+// filters on it, so one deployment can safely serve many businesses.
+//
+// Embeddings use the pgvector extension. Prisma has no native vector type, so
+// the column is declared `Unsupported` and read/written with typed raw SQL.
+
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["postgresqlExtensions"]
+}
+
+datasource db {
+  provider   = "postgresql"
+  url        = env("DATABASE_URL")
+  extensions = [vector]
+}
+
+/// One business using the chatbot.
+model Workspace {
+  id           String   @id @default(cuid())
+  name         String
+  /// Public key used by the website widget to identify the workspace.
+  widgetKey    String   @unique @default(cuid())
+  /// Where human handoff emails are sent.
+  handoffEmail String?
+  /// Greeting shown when a visitor opens the widget.
+  welcomeMessage String @default("Hi! How can I help you today?")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  admins        AdminUser[]
+  documents     Document[]
+  chunks        DocumentChunk[]
+  conversations Conversation[]
+  handoffs      HandoffRequest[]
+}
+
+/// A person who manages a workspace through the admin panel.
+model AdminUser {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  passwordHash String
+  name         String
+  workspaceId  String
+  workspace    Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@index([workspaceId])
+}
+
+enum DocumentSource {
+  PDF
+  TEXT
+  URL
+}
+
+enum DocumentStatus {
+  PENDING
+  PROCESSING
+  READY
+  FAILED
+}
+
+/// A knowledge source: an uploaded PDF, pasted text or an imported web page.
+model Document {
+  id          String         @id @default(cuid())
+  workspaceId String
+  workspace   Workspace      @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  title       String
+  source      DocumentSource
+  /// Original URL for imported web pages.
+  sourceUrl   String?
+  /// Extracted plain text, kept so the document can be re-processed (e.g. after changing embedding model).
+  text        String?
+  status      DocumentStatus @default(PENDING)
+  /// Why processing failed, shown to the admin.
+  error       String?
+  chunkCount  Int            @default(0)
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  chunks DocumentChunk[]
+
+  @@index([workspaceId, status])
+}
+
+/// A piece of a document's text plus its embedding vector.
+model DocumentChunk {
+  id          String    @id @default(cuid())
+  documentId  String
+  document    Document  @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  /// Duplicated from the document so similarity search can filter without a join.
+  workspaceId String
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  /// Position of the chunk within its document, starting at 0.
+  chunkIndex  Int
+  content     String
+  /// 768 dimensions; must match EMBEDDING_DIMENSIONS in src/modules/ai/types.ts.
+  embedding   Unsupported("vector(768)")?
+  createdAt   DateTime  @default(now())
+
+  @@unique([documentId, chunkIndex])
+  @@index([workspaceId])
+}
+
+enum ConversationStatus {
+  OPEN
+  HANDED_OFF
+  CLOSED
+}
+
+/// One chat session started by a website visitor.
+model Conversation {
+  id           String             @id @default(cuid())
+  workspaceId  String
+  workspace    Workspace          @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  /// Anonymous ID stored in the visitor's browser.
+  visitorId    String
+  visitorEmail String?
+  status       ConversationStatus @default(OPEN)
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
+
+  messages Message[]
+  handoff  HandoffRequest?
+
+  @@index([workspaceId, createdAt])
+  @@index([workspaceId, visitorId])
+}
+
+enum MessageRole {
+  USER
+  ASSISTANT
+}
+
+model Message {
+  id             String       @id @default(cuid())
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  role           MessageRole
+  content        String
+  /// On USER messages: true when the bot could not answer from the documents.
+  unanswered     Boolean      @default(false)
+  /// Set when an admin has handled an unanswered question (e.g. added a document).
+  resolvedAt     DateTime?
+  /// On ASSISTANT messages: the chunks used, as [{ chunkId, documentId, title, similarity }].
+  sources        Json?
+  createdAt      DateTime     @default(now())
+
+  @@index([conversationId, createdAt])
+  @@index([unanswered, resolvedAt])
+}
+
+/// A visitor asked to talk to a human (or the bot could not help).
+model HandoffRequest {
+  id             String       @id @default(cuid())
+  workspaceId    String
+  workspace      Workspace    @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  conversationId String       @unique
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  visitorEmail   String
+  reason         String?
+  /// When the notification email was sent; null if sending failed.
+  notifiedAt     DateTime?
+  resolvedAt     DateTime?
+  createdAt      DateTime     @default(now())
+
+  @@index([workspaceId, resolvedAt])
+}

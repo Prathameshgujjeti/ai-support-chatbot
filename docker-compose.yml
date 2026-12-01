@@ -1,0 +1,62 @@
+# Local development stack.
+#
+#   docker compose up -d db mailpit   # just the database and email inbox (run the server with npm run dev)
+#   docker compose up --build         # everything, including the API server
+#
+# Services:
+#   db       PostgreSQL 17 with the pgvector extension   localhost:5433
+#   mailpit  Catches outgoing email; web inbox            http://localhost:8025
+#   server   The API                                       http://localhost:4000
+
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: chatbot
+    ports:
+      - "5433:5432" # 5433 on the host so it never clashes with another local Postgres
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d chatbot"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  mailpit:
+    image: axllent/mailpit:latest
+    restart: unless-stopped
+    ports:
+      - "1025:1025" # SMTP
+      - "8025:8025" # Web inbox
+
+  server:
+    build:
+      context: .
+      dockerfile: apps/server/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+    # API keys and secrets come from apps/server/.env if it exists.
+    env_file:
+      - path: ./apps/server/.env
+        required: false
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/chatbot
+      SMTP_HOST: mailpit
+      SMTP_PORT: 1025
+      # Fallback so the stack starts without a .env. Override it for anything real.
+      JWT_SECRET: ${JWT_SECRET:-local-dev-only-secret-change-me-0123456789}
+    ports:
+      - "4000:4000"
+
+volumes:
+  db-data:
