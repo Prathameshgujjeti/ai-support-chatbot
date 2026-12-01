@@ -16,7 +16,7 @@ business's content, not generic AI guesses.
 
 1. Click **Try the live demo**: no sign-up, it opens a sample business ("Acme Coffee Co.") with its FAQ, shipping, returns and opening-hours documents already loaded.
 2. Open **Try your bot** and ask, for example, *"Is shipping free?"* or *"Can I return an opened bag?"*. Answers come from the documents, with sources.
-3. Ask something the documents don't cover (*"Do you deliver to Canada?"*) to see the human handoff, then check **Unanswered** and **Conversations**.
+3. Ask something the documents don't cover (*"Do you sell espresso machines?"*) to see the human handoff, then check **Unanswered** and **Conversations**.
 
 Want your own private workspace? Use **Create an account** instead, and upload your own FAQ or PDF.
 
