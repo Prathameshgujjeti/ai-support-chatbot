@@ -12,7 +12,11 @@ also enables it). See [Neon's pgvector guide](https://neon.com/docs/extensions/p
 
 ## Render API
 
-Connect this repository as a Docker web service, select Free, set Dockerfile
+**Quickest:** Render → **New → Blueprint** → select this repository. It reads
+[`render.yaml`](../render.yaml) and only asks for `DATABASE_URL`,
+`CORS_ORIGINS` and `GEMINI_API_KEY`; a `JWT_SECRET` is generated for you.
+
+**Manually:** Connect this repository as a Docker web service, select Free, set Dockerfile
 path to `apps/server/Dockerfile`, and leave the build context at the repository
 root. The image builds the widget and server. Its start command runs
 `prisma migrate deploy` before the server. Set health check to `/health/ready`.

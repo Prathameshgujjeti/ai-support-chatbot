@@ -1,0 +1,50 @@
+# Render Blueprint: one-click deploy of the API (with the widget) on the free plan.
+# Render → New → Blueprint → pick this repository. You'll be asked for the
+# values marked `sync: false` (secrets and URLs); everything else is set here.
+# Full guide: docs/DEPLOYMENT.md
+services:
+  - type: web
+    name: ai-support-chatbot-api
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./apps/server/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health/ready
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: LOG_LEVEL
+        value: info
+      # Neon "direct" connection string (not the pooled one), with sslmode=require.
+      - key: DATABASE_URL
+        sync: false
+      # Render generates a long random secret on first deploy.
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRES_IN
+        value: 7d
+      # The admin panel's URL, e.g. https://ai-support-chatbot.vercel.app (no trailing slash).
+      - key: CORS_ORIGINS
+        sync: false
+      - key: AI_PROVIDER
+        value: gemini
+      - key: EMBEDDING_PROVIDER
+        value: gemini
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash-lite
+      - key: GEMINI_EMBEDDING_MODEL
+        value: gemini-embedding-001
+      - key: RAG_TOP_K
+        value: "5"
+      - key: RAG_MIN_SIMILARITY
+        value: "0.35"
+      # Render's free plan blocks outbound SMTP, so handoff emails are skipped
+      # (handoffs still appear in the admin panel). Set a relay here if you upgrade.
+      - key: SMTP_HOST
+        value: localhost
+      - key: SMTP_FROM
+        value: "SupportBot Demo <no-reply@example.com>"
