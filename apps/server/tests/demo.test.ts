@@ -56,6 +56,19 @@ describe("one-click demo", () => {
     expect(await prisma.document.count()).toBe(DEMO_DOCUMENTS.length);
   });
 
+  it("clears idle chats from earlier visitors but keeps recent ones", async () => {
+    const { body } = await startDemo();
+    const workspaceId = body.admin.workspace.id;
+    const old = new Date(Date.now() - 60 * 60 * 1000);
+    await prisma.conversation.create({ data: { workspaceId, visitorId: "old-visitor-123", updatedAt: old } });
+    await prisma.conversation.create({ data: { workspaceId, visitorId: "recent-visitor-1" } });
+
+    await startDemo();
+
+    const left = await prisma.conversation.findMany({ where: { workspaceId }, select: { visitorId: true } });
+    expect(left.map((c) => c.visitorId)).toEqual(["recent-visitor-1"]);
+  });
+
   it("handles several first visits at once without duplicates", async () => {
     await Promise.all([startDemo(), startDemo(), startDemo()]);
     expect(await prisma.adminUser.count({ where: { email: DEMO_EMAIL } })).toBe(1);
