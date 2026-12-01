@@ -9,7 +9,7 @@
  *   5. Save the reply with its sources. Questions the bot couldn't answer are
  *      flagged so the business can see gaps in its documents.
  */
-import type { Prisma } from "@prisma/client";
+import type { Prisma } from "../../generated/prisma/client.js";
 import { env } from "../../config/env.js";
 import { notFound } from "../../lib/errors.js";
 import { logger } from "../../lib/logger.js";

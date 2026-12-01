@@ -5,15 +5,20 @@
 //
 // Embeddings use the pgvector extension. Prisma has no native vector type, so
 // the column is declared `Unsupported` and read/written with typed raw SQL.
+//
+// The connection URL lives in `prisma.config.ts` (CLI) and `src/lib/prisma.ts`
+// (runtime), as Prisma 7 no longer reads it from this file.
 
 generator client {
-  provider        = "prisma-client-js"
+  provider        = "prisma-client"
+  /// Generated TypeScript is compiled with the app; it is git-ignored.
+  output          = "../src/generated/prisma"
+  moduleFormat    = "esm"
   previewFeatures = ["postgresqlExtensions"]
 }
 
 datasource db {
   provider   = "postgresql"
-  url        = env("DATABASE_URL")
   extensions = [vector]
 }
 

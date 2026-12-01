@@ -19,7 +19,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "db:generate": "prisma generate",
-    "db:migrate": "prisma migrate dev",
+    "db:migrate": "prisma migrate dev && prisma generate",
     "db:deploy": "prisma migrate deploy",
     "db:studio": "prisma studio",
     "db:seed": "prisma db seed",
@@ -28,7 +28,8 @@
   "dependencies": {
     "@anthropic-ai/sdk": "^1.15.0",
     "@google/genai": "^3.6.1",
-    "@prisma/client": "^6.19.3",
+    "@prisma/adapter-pg": "^7.10.1",
+    "@prisma/client": "^7.10.1",
     "bcryptjs": "^3.0.3",
     "cheerio": "^1.2.0",
     "cors": "^2.8.6",
@@ -40,7 +41,7 @@
     "nodemailer": "^10.6.2",
     "pino": "^10.4.0",
     "pino-http": "^11.0.0",
-    "prisma": "^6.19.3",
+    "prisma": "^7.10.1",
     "unpdf": "^2.2.3",
     "zod": "^4.6.7"
   },
@@ -62,7 +63,9 @@
     "typescript-eslint": "^8.74.0",
     "vitest": "^5.1.2"
   },
-  "prisma": {
-    "seed": "tsx prisma/seed.ts"
+  "overrides": {
+    "@prisma/config": {
+      "effect": "^3.22.5"
+    }
   }
 }

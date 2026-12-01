@@ -24,9 +24,12 @@ used a separate API on port 4010 and the disposable chatbot_test database.
 The CI badge uses OWNER/REPOSITORY placeholders because no Git remote is
 configured. Replace these after publishing. GitHub-hosted CI has not run here.
 
-`npm audit --json` reports four high findings in the existing Prisma 6 CLI
-chain (@prisma/config, deepmerge-ts, effect, prisma). npm proposes a Prisma 7
-major upgrade; that migration was kept outside this feature work.
+`npm audit --json` reported four high findings in the Prisma 6 CLI chain
+(@prisma/config, deepmerge-ts, effect, prisma). The server has since moved to
+Prisma 7 with the `pg` driver adapter. Prisma 7.10.1 still pins `effect@3.20.0`,
+so `apps/server/package.json` overrides it to the patched 3.22.x line;
+`npm audit --omit=dev` now reports no vulnerabilities. Remove the override once
+Prisma ships a fixed `@prisma/config`.
 
 Optional SSE streaming and additional AI providers were not implemented.
 

@@ -2,7 +2,7 @@
  * Data for the admin panel: dashboard stats, chat history, unanswered
  * questions and workspace settings. Every query is scoped to one workspace.
  */
-import type { Prisma } from "@prisma/client";
+import type { Prisma } from "../../generated/prisma/client.js";
 import { notFound } from "../../lib/errors.js";
 import { prisma } from "../../lib/prisma.js";
 
